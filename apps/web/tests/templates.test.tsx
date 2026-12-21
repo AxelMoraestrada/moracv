@@ -146,6 +146,6 @@ describe('Landing: botones solo al final', () => {
     cleanup();
     render(<Navbar />);
     expect(screen.queryByRole('link', { name: /armar mi cv|crear cv/i })).toBeNull();
-    expect(screen.getAllByRole('link', { name: 'Acceso Admin' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('link', { name: 'Acceso Admin' })).toBeNull();
   });
 });
