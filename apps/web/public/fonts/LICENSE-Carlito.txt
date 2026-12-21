@@ -1,0 +1,4 @@
+Carlito (Regular y Bold) - fuente libre métricamente compatible con Calibri.
+Copyright (c) 2010-2013 tyPoland Lukasz Dziedzic (with Reserved Font Name "Carlito").
+Licencia: SIL Open Font License, Version 1.1 - https://openfontlicense.org
+Se redistribuye aquí para incrustarla en los PDF generados por MoraCV.

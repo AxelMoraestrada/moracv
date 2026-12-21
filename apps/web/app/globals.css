@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+html { -webkit-text-size-adjust: 100%; }
+/* Scroll suave solo si la persona no pidió menos movimiento; sin JavaScript. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body { @apply bg-paper font-sans text-ink antialiased; }
+:focus-visible { outline: 3px solid #9B1B30; outline-offset: 2px; border-radius: 2px; }
+[id] { scroll-margin-top: 5.5rem; } /* el navbar sticky no tapa los títulos */

@@ -1,0 +1,16 @@
+{
+  "name": "moracv",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @moracv/shared",
+    "dev": "npm run build:shared && npm run dev -w @moracv/web",
+    "dev:api": "npm run build:shared && npm run dev:memory -w @moracv/api",
+    "build": "npm run build:shared && npm run build -w @moracv/web",
+    "typecheck": "npm run typecheck -w @moracv/shared && tsc -p apps/web/tsconfig.json --noEmit && tsc -p apps/api/tsconfig.json",
+    "test": "npm run build:shared && npm test -w @moracv/shared && npm test -w @moracv/web && npm test -w @moracv/api"
+  }
+}
