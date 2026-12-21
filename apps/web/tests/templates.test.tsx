@@ -126,11 +126,10 @@ describe('Selector de plantilla en /builder', () => {
   });
 });
 
-describe('Landing: dos botones', () => {
-  it('el Hero tiene "Crear CV Harvard sin experiencia" y "con experiencia" apuntando a su plantilla', () => {
+describe('Landing: botones solo al final', () => {
+  it('el Hero muestra los ejemplos, sin botones de crear', () => {
     render(<Hero />);
-    expect(screen.getByRole('link', { name: 'Crear CV Harvard sin experiencia' }).getAttribute('href')).toBe('/builder?tipo=sin-experiencia');
-    expect(screen.getByRole('link', { name: 'Crear CV Harvard con experiencia' }).getAttribute('href')).toBe('/builder?tipo=con-experiencia');
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByRole('img', { name: /sin experiencia de una estudiante/ })).toBeTruthy();
     expect(screen.getByRole('img', { name: /con experiencia de un profesional/ })).toBeTruthy();
     expect(screen.getByRole('radio', { name: 'Sin experiencia' })).toBeTruthy();
@@ -140,13 +139,13 @@ describe('Landing: dos botones', () => {
     expect(content).toContain('Tienda Andina');
   });
 
-  it('el CTA final repite los dos botones y la barra superior lleva al selector', () => {
+  it('el CTA final tiene los dos botones y la barra superior no los repite', () => {
     render(<FinalCta />);
     expect(screen.getByRole('link', { name: 'Crear CV Harvard sin experiencia' }).getAttribute('href')).toBe('/builder?tipo=sin-experiencia');
     expect(screen.getByRole('link', { name: 'Crear CV Harvard con experiencia' }).getAttribute('href')).toBe('/builder?tipo=con-experiencia');
     cleanup();
     render(<Navbar />);
-    expect(screen.getByRole('link', { name: 'Armar mi CV' }).getAttribute('href')).toBe('/builder');
-    expect(screen.getAllByRole('link', { name: 'Acceso Admin' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('link', { name: /armar mi cv|crear cv/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Acceso Admin' })).toBeNull();
   });
 });

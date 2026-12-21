@@ -1,6 +1,4 @@
 import { HERO } from '../content/hero';
-import { BUILDER_CON_HREF, BUILDER_SIN_HREF } from '../content/nav';
-import { CtaButton } from '../components/CtaButton';
 import { CvExampleSheet } from '../components/CvExampleSheet';
 
 const tab = 'inline-block cursor-pointer rounded-t border border-b-0 border-line bg-paper px-4 py-2 text-sm font-medium text-muted hover:text-ink';
@@ -13,18 +11,7 @@ export function Hero() {
           <h1 id="hero-title" className="font-serif text-6xl font-bold tracking-tight sm:text-7xl lg:text-8xl">{HERO.title}</h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink/90">{HERO.description}</p>
 
-          {/* Dos caminos: la misma dinámica de editor en vivo, con la plantilla que corresponde a cada persona */}
-          <div className="mt-9 grid gap-5 sm:grid-cols-2">
-            {HERO.ctas.map((c) => (
-              <div key={c.kind}>
-                <CtaButton variant={c.kind === 'sin' ? 'primary' : 'secondary'} href={c.kind === 'sin' ? BUILDER_SIN_HREF : BUILDER_CON_HREF}>
-                  <span className="block w-full">{c.label}</span>
-                </CtaButton>
-                <p className="mt-2 text-sm leading-snug text-muted">{c.hint}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 text-sm text-muted">{HERO.note}</p>
+          <p className="mt-6 text-sm text-muted">{HERO.note}</p>
 
           <ul className="mt-14 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-3">
             {HERO.benefits.map((b) => (

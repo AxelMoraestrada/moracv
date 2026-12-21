@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { ADMIN_HREF, NAV_LINKS } from '../content/nav';
+import { NAV_LINKS } from '../content/nav';
 import { FOOTER } from '../content/footer';
 
 export function Footer() {
@@ -13,7 +12,6 @@ export function Footer() {
         <nav aria-label="Pie de página">
           <ul className="space-y-2 text-sm">
             {NAV_LINKS.map((l) => <li key={l.href}><a href={l.href} className="hover:text-crimson">{l.label}</a></li>)}
-            <li><Link href={ADMIN_HREF} className="text-xs text-muted hover:text-ink">Acceso Admin</Link></li>
           </ul>
         </nav>
       </div>
