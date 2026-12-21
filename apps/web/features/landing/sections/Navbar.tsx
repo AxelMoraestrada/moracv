@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ADMIN_HREF, NAV_LINKS } from '../content/nav';
-import { CtaButton } from '../components/CtaButton';
 
 /** Sin JavaScript: el menú móvil es un <details> nativo. */
 export function Navbar() {
@@ -17,7 +16,6 @@ export function Navbar() {
 
         <div className="flex items-center gap-4">
           <Link href={ADMIN_HREF} className="hidden text-xs text-muted hover:text-ink sm:inline">Acceso Admin</Link>
-          <CtaButton size="sm">Armar mi CV</CtaButton>
           <details className="relative md:hidden">
             <summary className="cursor-pointer list-none rounded border border-line px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">Menú</summary>
             <ul className="absolute right-0 mt-2 w-56 rounded border border-line bg-surface p-2 shadow-lg">
