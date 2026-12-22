@@ -62,7 +62,7 @@ export function ImportCv({ data, kind, onImport }: Props) {
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]); }}
-        className={`rounded-lg border-2 border-dashed p-4 text-center ${over ? 'border-crimson bg-[#FBEFF1]' : 'border-line bg-surface'}`}
+        className={`rounded-lg border-2 border-dashed p-4 text-center ${over ? 'border-brand bg-brand/10' : 'border-line bg-surface'}`}
       >
         <p className="font-serif text-lg font-semibold">¿Ya tienes un CV? Arrástralo aquí</p>
         <p className="mb-2 text-xs text-muted">PDF, Word (.docx), TXT o JSON. Se adapta a “{TEMPLATES[kind].label}” sin salir de tu navegador.</p>
@@ -76,11 +76,11 @@ export function ImportCv({ data, kind, onImport }: Props) {
           <button type="button" className={btn} onClick={() => { setPending(null); if (input.current) input.current.value = ''; }}>Cancelar</button>
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-crimson">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {result && (
         <div role="status" className="space-y-2 rounded-lg border border-line bg-surface p-3 text-sm">
           <p className="font-medium">CV importado. Revisa cada sección antes de descargar: la lectura automática puede equivocarse.</p>
-          {result.warnings.length > 0 && <ul className="list-disc pl-5 text-crimson">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+          {result.warnings.length > 0 && <ul className="list-disc pl-5 text-danger">{result.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
           {result.unassigned.length > 0 && (
             <details>
               <summary className="cursor-pointer">Texto que no se ubicó ({result.unassigned.length})</summary>

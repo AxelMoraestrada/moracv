@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { DateRange, DateText, EndDate, MONTHS_ES, MonthEs } from '@moracv/shared';
 
 const input =
-  'w-full rounded border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-crimson';
+  'w-full rounded border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand';
 
 export function Field({
   label, value, onChange, placeholder, type = 'text', hint, error, autoComplete,
@@ -22,7 +22,7 @@ export function Field({
         aria-invalid={!!error} aria-describedby={error || hint ? `${id}-d` : undefined}
         className={input}
       />
-      {(error || hint) && <p id={`${id}-d`} className={`mt-1 text-xs ${error ? 'text-crimson' : 'text-muted'}`}>{error ?? hint}</p>}
+      {(error || hint) && <p id={`${id}-d`} className={`mt-1 text-xs ${error ? 'text-danger' : 'text-muted'}`}>{error ?? hint}</p>}
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function DateRangeField({
         )}
         <label htmlFor={toggleId} className="mt-2 flex items-center gap-2 text-sm">
           <input
-            id={toggleId} type="checkbox" checked={ongoing} className="h-4 w-4 accent-crimson"
+            id={toggleId} type="checkbox" checked={ongoing} className="h-4 w-4 accent-brand"
             onChange={(e) => {
               const end: EndDate = e.target.checked ? 'en_curso' : { ...value.start };
               onChange({ ...value, end });
@@ -136,7 +136,7 @@ export function ChipsInput({
     <div>
       <div className="mb-1 flex items-baseline justify-between">
         <label htmlFor={id} className="text-sm font-medium">{label}</label>
-        {max !== undefined && <span className={`text-xs ${full ? 'font-semibold text-crimson' : 'text-muted'}`}>{items.length} de {max}</span>}
+        {max !== undefined && <span className={`text-xs ${full ? 'font-semibold text-brand' : 'text-muted'}`}>{items.length} de {max}</span>}
       </div>
       {items.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-1.5">
@@ -190,8 +190,8 @@ export function SmallButton({
 }: { children: React.ReactNode; onClick?: () => void; tone?: 'default' | 'danger' | 'primary'; disabled?: boolean; type?: 'button' }) {
   const tones = {
     default: 'border-line bg-surface hover:bg-paper',
-    danger: 'border-line bg-surface text-crimson hover:bg-paper',
-    primary: 'border-crimson bg-crimson text-white hover:bg-crimson-dark',
+    danger: 'border-line bg-surface text-brand hover:bg-paper',
+    primary: 'border-brand bg-brand text-white hover:bg-brand-dark',
   } as const;
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={`rounded border px-3 py-1.5 text-sm font-medium disabled:opacity-40 ${tones[tone]}`}>

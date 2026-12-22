@@ -42,8 +42,8 @@ export function TopBar({ data, savedAt, storageError, onLoad, onClear, onDownloa
   const time = savedAt ? new Date(savedAt).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : null;
 
   return (
-    <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
-      <Link href="/" className="font-serif text-xl font-bold">MoraCV</Link>
+    <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-t-4 border-line border-t-brand bg-surface px-4 py-2">
+      <Link href="/" className="flex items-center gap-2 text-xl font-bold"><img src="/logo-marca.png" alt="" width={64} height={36} className="h-9 w-16" /><span>Mora<span className="text-brand">CV</span></span></Link>
       <span className="flex items-center gap-2 text-sm">
         <span className="rounded-full border border-line bg-paper px-3 py-0.5 font-medium">{TEMPLATES[kind].label}</span>
         <Link href="/builder" className="text-xs text-muted underline underline-offset-2 hover:text-ink">Cambiar plantilla</Link>
@@ -60,20 +60,20 @@ export function TopBar({ data, savedAt, storageError, onLoad, onClear, onDownloa
         {confirming ? (
           <span className="flex items-center gap-1 text-sm">
             ¿Borrar todo?
-            <button type="button" onClick={() => { onClear(); setConfirming(false); setMessage(null); }} className="rounded bg-crimson px-2 py-1 font-medium text-white">Sí, borrar</button>
+            <button type="button" onClick={() => { onClear(); setConfirming(false); setMessage(null); }} className="rounded bg-danger px-2 py-1 font-medium text-white">Sí, borrar</button>
             <button type="button" onClick={() => setConfirming(false)} className={btn}>Cancelar</button>
           </span>
         ) : (
           <button type="button" onClick={() => setConfirming(true)} className={btn}>Limpiar todo</button>
         )}
-        <button type="button" onClick={() => onDownload('pdf')} disabled={busy !== null} className="rounded bg-crimson px-3 py-1.5 text-sm font-semibold text-white hover:bg-crimson-dark disabled:opacity-60">
+        <button type="button" onClick={() => onDownload('pdf')} disabled={busy !== null} className="rounded bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
           {busy === 'pdf' ? 'Generando…' : 'Descargar .pdf'}
         </button>
-        <button type="button" onClick={() => onDownload('docx')} disabled={busy !== null} className="rounded border border-crimson bg-surface px-3 py-1.5 text-sm font-semibold text-crimson hover:bg-paper disabled:opacity-60">
+        <button type="button" onClick={() => onDownload('docx')} disabled={busy !== null} className="rounded border border-brand bg-surface px-3 py-1.5 text-sm font-semibold text-brand hover:bg-paper disabled:opacity-60">
           {busy === 'docx' ? 'Generando…' : 'Descargar .docx'}
         </button>
       </div>
-      {message && <p role="alert" className="w-full text-sm text-crimson">{message}</p>}
+      {message && <p role="alert" className="w-full text-sm text-danger">{message}</p>}
     </header>
   );
 }
