@@ -15,7 +15,7 @@ export function ActivityChart({ days }: { days: ActivityDay[] }) {
         <svg viewBox={`0 0 ${W} ${H + 22}`} role="img" aria-label={`Visitas por día durante los últimos ${days.length} días`} className="w-full">
           {days.map((d, i) => {
             const h = (d.visits / max) * H;
-            return <rect key={d.day} x={PAD + i * bw + 1} y={H - h} width={Math.max(1, bw - 2)} height={h} fill="#9B1B30" rx="1"><title>{`${fmt(d.day)}: ${d.visits} visitas`}</title></rect>;
+            return <rect key={d.day} x={PAD + i * bw + 1} y={H - h} width={Math.max(1, bw - 2)} height={h} fill="#6A24F5" rx="1"><title>{`${fmt(d.day)}: ${d.visits} visitas`}</title></rect>;
           })}
           <line x1={PAD} x2={W - PAD} y1={H} y2={H} stroke="#D5DAE3" />
           <text x={PAD} y={H + 16} fontSize="11" fill="#566074">{fmt(days[0].day)}</text>

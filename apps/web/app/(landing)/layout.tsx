@@ -16,7 +16,7 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
   return (
     <html lang="es-PE">
       <body>
-        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-crimson focus:px-4 focus:py-2 focus:text-white">
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-brand focus:px-4 focus:py-2 focus:text-white">
           Saltar al contenido
         </a>
         {children}

@@ -82,7 +82,7 @@ export function ExperienceSection({ data, edit }: SectionProps) {
                     <span className="ml-auto text-xs text-muted">{len} caracteres{len > 0 && len < minLen ? ' (corta)' : ''}</span>
                   </div>
                   {con && len > 0 && !/\d/.test(b.text) && <p className="mt-2 text-xs text-muted">Tip: agrega un resultado con número (%, S/, tiempo o personas) si lo conoces.</p>}
-                  {b.source === 'auto' && <p className="mt-2 text-xs text-crimson">Texto generado automáticamente: revísalo y ajústalo a lo que realmente hiciste.</p>}
+                  {b.source === 'auto' && <p className="mt-2 text-xs text-brand">Texto generado automáticamente: revísalo y ajústalo a lo que realmente hiciste.</p>}
                 </div>
               );
             })}

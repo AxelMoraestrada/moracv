@@ -40,8 +40,8 @@ export function LoginForm({ next }: { next?: string }) {
           <label htmlFor="password" className="mb-1 block text-sm font-medium">Contraseña</label>
           <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
         </div>
-        {error && <p role="alert" className="text-sm text-crimson">{error}</p>}
-        <button type="submit" disabled={busy} className="w-full rounded bg-crimson px-4 py-2.5 font-semibold text-white hover:bg-crimson-dark disabled:opacity-60">
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <button type="submit" disabled={busy} className="w-full rounded bg-brand px-4 py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
           {busy ? 'Un momento…' : 'Entrar'}
         </button>
       </form>

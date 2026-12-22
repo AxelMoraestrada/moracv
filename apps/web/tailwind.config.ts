@@ -5,12 +5,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: '#F2F4F8', // fondo general (papel frío)
+        paper: '#F4F0FF', // fondo general (lila muy claro)
         surface: '#FFFFFF',
-        ink: '#14213D', // texto principal
-        muted: '#566074', // texto secundario (contraste AA sobre paper)
-        line: '#D5DAE3',
-        crimson: { DEFAULT: '#9B1B30', dark: '#7A1526' }, // acento único (carmesí Harvard)
+        ink: '#150A40', // texto principal (violeta casi negro del logo)
+        muted: '#544C78', // texto secundario
+        line: '#DBD2F3',
+        deep: '#0F0630', // fondo profundo del logo
+        brand: { DEFAULT: '#6A24F5', dark: '#4A15BD', light: '#A883FF' }, // morado del logo
+        danger: '#B42318', // solo errores
         ok: '#2F6B4F',
       },
       fontFamily: {

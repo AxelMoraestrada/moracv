@@ -13,9 +13,9 @@ type Props = {
 export function CtaButton({ children, size = 'lg', variant = 'primary', href = BUILDER_HREF }: Props) {
   const sizing = size === 'lg' ? 'px-6 py-3.5 text-lg' : 'px-4 py-2 text-sm';
   const colors = {
-    primary: 'bg-crimson text-white hover:bg-crimson-dark',
+    primary: 'bg-brand text-white hover:bg-brand-dark',
     secondary: 'border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white',
-    inverted: 'bg-white text-crimson hover:bg-paper',
+    inverted: 'bg-white text-brand hover:bg-paper',
     'inverted-outline': 'border-2 border-white bg-transparent text-white hover:bg-white hover:text-ink',
   }[variant];
   return (

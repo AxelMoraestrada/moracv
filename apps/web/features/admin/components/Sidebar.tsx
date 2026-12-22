@@ -15,10 +15,10 @@ export function Sidebar() {
     window.location.assign('/login');
   };
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-surface">
-      <div className="border-b border-line px-5 py-4">
-        <p className="font-serif text-xl font-bold">MoraCV</p>
-        <p className="text-sm text-muted">Panel administrativo</p>
+    <aside className="flex w-56 shrink-0 flex-col bg-deep text-white">
+      <div className="border-b border-white/10 px-5 py-4">
+        <img src="/logo-marca.png" alt="MoraCV" width={128} height={72} className="h-[72px] w-32" />
+        <p className="mt-2 text-sm text-white/70">Panel administrativo</p>
       </div>
       <nav aria-label="Administración" className="flex-1 p-3">
         <ul className="space-y-1">
@@ -27,7 +27,7 @@ export function Sidebar() {
             return (
               <li key={it.href}>
                 <Link href={it.href} aria-current={active ? 'page' : undefined}
-                  className={`block rounded px-3 py-2 text-sm font-medium ${active ? 'bg-ink text-white' : 'text-ink hover:bg-paper'}`}>
+                  className={`block rounded px-3 py-2 text-sm font-medium ${active ? 'bg-brand text-white' : 'text-white/85 hover:bg-white/10'}`}>
                   {it.label}
                 </Link>
               </li>
@@ -35,9 +35,9 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
-      <div className="space-y-1 border-t border-line p-3 text-sm">
-        <Link href="/" className="block rounded px-3 py-2 text-muted hover:bg-paper">Volver al sitio</Link>
-        <button type="button" onClick={logout} className="block w-full rounded px-3 py-2 text-left text-muted hover:bg-paper">Cerrar sesión</button>
+      <div className="space-y-1 border-t border-white/10 p-3 text-sm">
+        <Link href="/" className="block rounded px-3 py-2 text-white/70 hover:bg-white/10">Volver al sitio</Link>
+        <button type="button" onClick={logout} className="block w-full rounded px-3 py-2 text-left text-white/70 hover:bg-white/10">Cerrar sesión</button>
       </div>
     </aside>
   );

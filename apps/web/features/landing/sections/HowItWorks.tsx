@@ -11,7 +11,7 @@ export function HowItWorks() {
       <ol className="mt-12 grid gap-10 md:grid-cols-3">
         {STEPS.map((s, i) => (
           <li key={s.title} className="border-t-2 border-ink pt-5">
-            <p className="font-serif text-5xl font-semibold text-crimson" aria-hidden>{i + 1}</p>
+            <p className="font-serif text-5xl font-semibold text-brand" aria-hidden>{i + 1}</p>
             <h3 className="mt-3 font-serif text-xl font-semibold">{s.title}</h3>
             <p className="mt-2 leading-relaxed text-muted">{s.text}</p>
           </li>
