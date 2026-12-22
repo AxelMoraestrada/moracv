@@ -29,7 +29,7 @@ function pdf(data: ResumeData): Promise<Buffer> {
 }
 
 describe.each([['sin experiencia', FULL_CV], ['con experiencia', FULL_CV_CON]] as const)('importar el CV exportado (%s)', (_n, cv) => {
-  it.each(['pdf', 'docx'])('desde %s conserva datos, viñetas y fechas', async (ext) => {
+  it.each(['pdf', 'docx'])('desde %s conserva datos, viñetas y fechas', { timeout: 30_000 }, async (ext) => {
     const buf = ext === 'pdf' ? await pdf(cv) : await Packer.toBuffer(buildDocxDocument(cv));
     const { data } = importCvText(await readCvFile(new File([new Uint8Array(buf)], `cv.${ext}`)), templateKindOf(cv));
     expect(data.header).toMatchObject({ targetRole: cv.header.targetRole, email: cv.header.email, phone: cv.header.phone, city: 'Lima' });

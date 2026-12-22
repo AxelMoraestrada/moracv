@@ -7,7 +7,7 @@ export function AtsPanel({ data }: { data: ResumeData }) {
   const report = useMemo(() => validateAts(data), [data]);
   const errors = report.issues.filter((i) => i.severity === 'error');
   const warnings = report.issues.filter((i) => i.severity === 'warning');
-  const tone = report.score >= 80 ? 'text-ok' : report.score >= 50 ? 'text-ink' : 'text-crimson';
+  const tone = report.score >= 80 ? 'text-ok' : report.score >= 50 ? 'text-ink' : 'text-danger';
 
   return (
     <details className="relative">
@@ -20,7 +20,7 @@ export function AtsPanel({ data }: { data: ResumeData }) {
         </p>
         {errors.length > 0 && (
           <>
-            <h3 className="mt-3 text-sm font-semibold text-crimson">Obligatorio</h3>
+            <h3 className="mt-3 text-sm font-semibold text-danger">Obligatorio</h3>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
               {dedupe(errors).map((i) => <li key={i.code + i.path}>{i.message}</li>)}
             </ul>

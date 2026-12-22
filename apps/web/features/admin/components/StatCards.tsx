@@ -41,7 +41,7 @@ export function Ranking({ title, rows }: { title: string; rows: Rank[] }) {
           {rows.map((r) => (
             <li key={r.display} className="text-sm">
               <div className="flex justify-between gap-3"><span>{r.display}</span><span className="tabular-nums text-muted">{nf.format(r.uses)}</span></div>
-              <div className="mt-1 h-1.5 rounded bg-line" aria-hidden><div className="h-1.5 rounded bg-crimson" style={{ width: `${(r.uses / max) * 100}%` }} /></div>
+              <div className="mt-1 h-1.5 rounded bg-line" aria-hidden><div className="h-1.5 rounded bg-brand" style={{ width: `${(r.uses / max) * 100}%` }} /></div>
             </li>
           ))}
         </ol>

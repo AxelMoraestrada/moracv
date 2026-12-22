@@ -87,7 +87,7 @@ function Builder({ kind }: { kind: TemplateKind }) {
   const tabBtn = (id: 'form' | 'preview', label: string) => (
     <button
       type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-      className={`flex-1 py-2 text-sm font-medium ${tab === id ? 'border-b-2 border-crimson text-ink' : 'text-muted'}`}
+      className={`flex-1 py-2 text-sm font-medium ${tab === id ? 'border-b-2 border-brand text-ink' : 'text-muted'}`}
     >{label}</button>
   );
 
@@ -95,7 +95,7 @@ function Builder({ kind }: { kind: TemplateKind }) {
     <div className="flex h-full flex-col">
       <TopBar data={data} savedAt={savedAt} storageError={storageError} onLoad={loadJson} onClear={clear} onDownload={download} busy={busy} kind={kind} />
       {notice && (
-        <div role={notice.kind === 'error' ? 'alert' : 'status'} className={`flex items-start justify-between gap-4 border-b px-4 py-2 text-sm ${notice.kind === 'error' ? 'border-crimson/30 bg-[#FBEFF1] text-crimson' : 'border-ok/30 bg-[#EEF6F1] text-ok'}`}>
+        <div role={notice.kind === 'error' ? 'alert' : 'status'} className={`flex items-start justify-between gap-4 border-b px-4 py-2 text-sm ${notice.kind === 'error' ? 'border-danger/30 bg-[#FDEEEC] text-danger' : 'border-ok/30 bg-[#EEF6F1] text-ok'}`}>
           <div>
             <p className="font-medium">{notice.text}</p>
             {notice.items && <ul className="mt-1 list-disc pl-5">{notice.items.map((m) => <li key={m}>{m}</li>)}</ul>}
