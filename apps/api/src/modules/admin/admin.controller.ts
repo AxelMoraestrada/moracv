@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, HttpCode, Inject, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { AdminAuthService, AdminGuard } from '../../common/admin-auth';
 import { AdminService } from './admin.service';
@@ -13,7 +13,8 @@ export class AdminController {
     return this.auth.login(b?.email, b?.password, req.ip ?? 'anon');
   }
 
-  // Todo lo demás es SOLO LECTURA y exige un token de administrador válido.
+  // Todo exige un token de administrador válido. Es SOLO LECTURA, salvo borrar los contadores de un mes.
   @Get('stats') @UseGuards(AdminGuard) stats() { return this.admin.stats(); }
-  @Get('activity') @UseGuards(AdminGuard) activity(@Query('days') days?: string) { return this.admin.activity(days); }
+  @Get('activity') @UseGuards(AdminGuard) activity() { return this.admin.activity(); }
+  @Delete('activity/:month') @HttpCode(200) @UseGuards(AdminGuard) deleteMonth(@Param('month') month: string) { return this.admin.deleteMonth(month); }
 }

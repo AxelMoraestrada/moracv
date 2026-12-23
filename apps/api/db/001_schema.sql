@@ -19,12 +19,14 @@ INSERT INTO system_metrics (key) VALUES
   ('downloads_with_repo')                       -- tasa de CVs con repositorio
 ON CONFLICT (key) DO NOTHING;
 
--- Serie diaria (día calendario de Lima) para la gráfica de actividad
-CREATE TABLE IF NOT EXISTS daily_metrics (
-  day    date   NOT NULL,
+-- Serie MENSUAL (mes calendario de Lima) para la gráfica de actividad: ~3 filas por mes, sin datos por día.
+-- Si ya habías creado la versión anterior (daily_metrics), ejecuta antes:
+--   DROP FUNCTION IF EXISTS bump_metric(text, bigint, boolean);  DROP TABLE IF EXISTS daily_metrics;
+CREATE TABLE IF NOT EXISTS monthly_metrics (
+  month  date   NOT NULL,   -- siempre el día 1 del mes
   key    text   NOT NULL,
   value  bigint NOT NULL DEFAULT 0,
-  PRIMARY KEY (day, key)
+  PRIMARY KEY (month, key)
 );
 
 -- Ranking de puestos y tecnologías/habilidades más ingresadas (solo texto de catálogo, sin datos personales)
@@ -37,17 +39,17 @@ CREATE TABLE IF NOT EXISTS keyword_stats (
 );
 CREATE INDEX IF NOT EXISTS idx_keyword_stats_rank ON keyword_stats (kind, uses DESC);
 
-CREATE OR REPLACE FUNCTION lima_today() RETURNS date LANGUAGE sql STABLE AS
-$$ SELECT (now() AT TIME ZONE 'America/Lima')::date $$;
+CREATE OR REPLACE FUNCTION lima_month() RETURNS date LANGUAGE sql STABLE AS
+$$ SELECT date_trunc('month', now() AT TIME ZONE 'America/Lima')::date $$;
 
-CREATE OR REPLACE FUNCTION bump_metric(p_key text, p_delta bigint DEFAULT 1, p_daily boolean DEFAULT false)
+CREATE OR REPLACE FUNCTION bump_metric(p_key text, p_delta bigint DEFAULT 1, p_monthly boolean DEFAULT false)
 RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   INSERT INTO system_metrics (key, value) VALUES (p_key, p_delta)
   ON CONFLICT (key) DO UPDATE SET value = system_metrics.value + EXCLUDED.value, updated_at = now();
-  IF p_daily THEN
-    INSERT INTO daily_metrics (day, key, value) VALUES (lima_today(), p_key, p_delta)
-    ON CONFLICT (day, key) DO UPDATE SET value = daily_metrics.value + EXCLUDED.value;
+  IF p_monthly THEN
+    INSERT INTO monthly_metrics (month, key, value) VALUES (lima_month(), p_key, p_delta)
+    ON CONFLICT (month, key) DO UPDATE SET value = monthly_metrics.value + EXCLUDED.value;
   END IF;
 END $$;
 
@@ -109,7 +111,7 @@ SELECT
 
 -- Seguridad: el backend usa su propia conexión; sin políticas = nadie más puede leer ni escribir por la API pública.
 ALTER TABLE system_metrics ENABLE ROW LEVEL SECURITY;
-ALTER TABLE daily_metrics  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE monthly_metrics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE keyword_stats  ENABLE ROW LEVEL SECURITY;
 
--- Los contadores diarios son pocos (unas filas por día): no requieren purga.
+-- Los contadores mensuales son muy pocos (unas filas por mes). Desde el panel se puede borrar un mes completo.

@@ -37,8 +37,8 @@ describe('eventos anónimos', () => {
     expect(kw).toContainEqual({ kind: 'tech', display: 'React', uses: '2' });
   });
 
-  it('también va a la serie diaria (día de Lima)', async () => {
-    const r = await t.db.query<{ key: string; value: string }>('SELECT key, value::text FROM daily_metrics WHERE day = lima_today() ORDER BY key');
+  it('también va a la serie mensual (mes de Lima)', async () => {
+    const r = await t.db.query<{ key: string; value: string }>('SELECT key, value::text FROM monthly_metrics WHERE month = lima_month() ORDER BY key');
     const m = Object.fromEntries(r.rows.map((x) => [x.key, Number(x.value)]));
     expect(m).toMatchObject({ visits: 2, builder_opens: 3, downloads_pdf: 1, downloads_docx: 1 });
   });
@@ -60,7 +60,7 @@ describe('eventos anónimos', () => {
   it('no guarda datos personales: la base solo tiene contadores y palabras clave', async () => {
     await post({ type: 'download', format: 'pdf', template: 'sin-experiencia', fullName: 'Juan Pérez', email: 'juan@correo.com', phone: '999', header: { fullName: 'X' } });
     const tables = (await t.db.query<{ table_name: string }>("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1")).rows.map((r) => r.table_name);
-    expect(tables).toEqual(['daily_metrics', 'keyword_stats', 'system_metrics']);
+    expect(tables).toEqual(['keyword_stats', 'monthly_metrics', 'system_metrics']);
     const dump = JSON.stringify((await t.db.query('SELECT * FROM keyword_stats')).rows) + JSON.stringify((await t.db.query('SELECT * FROM system_metrics')).rows);
     expect(dump).not.toMatch(/Juan|juan@|999/);
   });

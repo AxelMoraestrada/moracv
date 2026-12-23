@@ -35,13 +35,14 @@ export async function makeDb(): Promise<Db & { raw: PGlite }> {
 export async function makeApp(config: Partial<Config> = {}) {
   const db = await makeDb();
   const cfg = await baseConfig(config);
+  const kv = new MemoryKv();
   const mod = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(CONFIG).useValue(cfg).overrideProvider(DB).useValue(db).overrideProvider(KV).useValue(new MemoryKv()).compile();
+    .overrideProvider(CONFIG).useValue(cfg).overrideProvider(DB).useValue(db).overrideProvider(KV).useValue(kv).compile();
   const app = mod.createNestApplication<NestExpressApplication>({ bodyParser: true });
   configureApp(app, cfg.webOrigin);
   await app.init();
   const http = () => request(app.getHttpServer());
   let cached: string | undefined;
   const login = async () => (cached ??= (await http().post('/admin/login').send({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD })).body.token as string);
-  return { app, db, http, login, close: () => app.close() };
+  return { app, db, kv, http, login, close: () => app.close() };
 }
