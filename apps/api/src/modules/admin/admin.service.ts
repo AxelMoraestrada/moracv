@@ -1,14 +1,14 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { Db } from '../../infra/db';
 import type { Kv } from '../../infra/kv';
 import { DB, KV } from '../../infra/tokens';
 
 const STATS_KEY = 'admin:stats';
-const ACTIVITY_KEY = (d: number) => `admin:activity:${d}`;
+const ACTIVITY_KEY = 'admin:activity:months';
 
-export interface ActivityDay { day: string; visits: number; builderOpens: number; downloads: number }
+export interface ActivityMonth { month: string; visits: number; builderOpens: number; downloads: number }
 
-/** Solo lectura. Métricas O(1) (vista de una fila + top N) con caché de 60 s. */
+/** Solo lectura, salvo borrar un mes de actividad. Métricas O(1) (vista de una fila + top N) con caché de 60 s. */
 @Injectable()
 export class AdminService {
   constructor(@Inject(DB) private db: Db, @Inject(KV) private kv: Kv) {}
@@ -32,32 +32,40 @@ export class AdminService {
     return out;
   }
 
-  /** Actividad diaria de los últimos N días (día calendario de Lima), con ceros en los días sin datos. */
-  async activity(daysRaw?: string): Promise<{ days: ActivityDay[] }> {
-    const days = Math.min(90, Math.max(7, Number(daysRaw) || 30));
-    const cached = await this.kv.get(ACTIVITY_KEY(days)).catch(() => null);
+  /** Actividad por mes (mes calendario de Lima): desde el primer mes con datos hasta el actual. */
+  async activity(): Promise<{ months: ActivityMonth[] }> {
+    const cached = await this.kv.get(ACTIVITY_KEY).catch(() => null);
     if (cached) return JSON.parse(cached);
-    const r = await this.db.query<{ day: string; key: string; value: string }>(
-      `SELECT to_char(day, 'YYYY-MM-DD') AS day, key, value::text AS value FROM daily_metrics
-       WHERE day > lima_today() - $1::int ORDER BY day`, [days]);
-    const today = (await this.db.query<{ d: string }>("SELECT to_char(lima_today(), 'YYYY-MM-DD') AS d")).rows[0].d;
-    const map = new Map<string, ActivityDay>();
-    for (let i = days - 1; i >= 0; i--) {
-      const dt = new Date(`${today}T00:00:00Z`);
-      dt.setUTCDate(dt.getUTCDate() - i);
-      const day = dt.toISOString().slice(0, 10);
-      map.set(day, { day, visits: 0, builderOpens: 0, downloads: 0 });
+    const r = await this.db.query<{ month: string; key: string; value: string }>(
+      `SELECT to_char(month, 'YYYY-MM') AS month, key, value::text AS value FROM monthly_metrics
+       WHERE month > lima_month() - interval '36 months' ORDER BY month`);
+    const now = (await this.db.query<{ m: string }>("SELECT to_char(lima_month(), 'YYYY-MM') AS m")).rows[0].m;
+    const blank = (month: string): ActivityMonth => ({ month, visits: 0, builderOpens: 0, downloads: 0 });
+    // Solo meses reales: desde el primer mes con datos hasta el actual (los meses sin actividad en medio salen en cero).
+    const first = r.rows.reduce((min, x) => (x.month < min ? x.month : min), now);
+    const map = new Map<string, ActivityMonth>();
+    for (let dt = new Date(`${first}-01T00:00:00Z`); dt.toISOString().slice(0, 7) <= now; dt.setUTCMonth(dt.getUTCMonth() + 1)) {
+      const month = dt.toISOString().slice(0, 7);
+      map.set(month, blank(month));
     }
     for (const row of r.rows) {
-      const e = map.get(row.day);
-      if (!e) continue;
+      const e = map.get(row.month) ?? blank(row.month);
+      map.set(row.month, e);
       const v = Number(row.value);
       if (row.key === 'visits') e.visits += v;
       else if (row.key === 'builder_opens') e.builderOpens += v;
       else if (row.key === 'downloads_docx' || row.key === 'downloads_pdf') e.downloads += v;
     }
-    const out = { days: [...map.values()] };
-    await this.kv.set(ACTIVITY_KEY(days), JSON.stringify(out), 60).catch(() => undefined);
+    const out = { months: [...map.values()].sort((x, y) => x.month.localeCompare(y.month)) };
+    await this.kv.set(ACTIVITY_KEY, JSON.stringify(out), 60).catch(() => undefined);
     return out;
+  }
+
+  /** Única escritura del panel: borra los contadores de UN mes (YYYY-MM). No toca los totales de system_metrics. */
+  async deleteMonth(month: string): Promise<{ month: string; deleted: number }> {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new BadRequestException('Mes inválido: usa el formato AAAA-MM.');
+    const r = await this.db.query("DELETE FROM monthly_metrics WHERE month = ($1 || '-01')::date RETURNING key", [month]);
+    await this.kv.del(ACTIVITY_KEY).catch(() => undefined);
+    return { month, deleted: r.rows.length };
   }
 }

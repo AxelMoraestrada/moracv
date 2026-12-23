@@ -8,6 +8,7 @@ export interface Kv {
   /** Suma 1 y devuelve el nuevo valor; fija la expiración solo en la primera escritura de la ventana. */
   incr(key: string, ttlSec: number): Promise<number>;
   decr(key: string): Promise<number>;
+  del(key: string): Promise<void>;
 }
 
 export class UpstashKv implements Kv {
@@ -22,6 +23,7 @@ export class UpstashKv implements Kv {
     return n;
   }
   async decr(key: string) { return this.r.decr(key); }
+  async del(key: string) { await this.r.del(key); }
 }
 
 /** Solo para desarrollo y pruebas (o como respaldo del rate limit). No es compartido entre instancias. */
@@ -47,4 +49,5 @@ export class MemoryKv implements Kv {
     this.m.set(key, { v: String(n), exp: e?.exp });
     return n;
   }
+  async del(key: string) { this.m.delete(key); }
 }

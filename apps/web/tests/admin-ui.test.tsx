@@ -5,6 +5,9 @@ import { Ranking, StatCards, type Stats } from '@/features/admin/components/Stat
 import { ActivityChart } from '@/features/admin/components/ActivityChart';
 import { LoginForm, safeNext } from '@/features/auth/LoginForm';
 
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), useRouter: () => ({ refresh }) }));
+
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const n = (v: number) => new Intl.NumberFormat('es-PE').format(v);
 
@@ -13,7 +16,7 @@ const STATS: Stats = {
   downloadsSin: 700, downloadsCon: 365, avgAtsScore: 78.5, repoRatePct: 62.5, generatedAt: new Date().toISOString(), topRoles: [], topTech: [], topSoft: [],
 };
 
-describe('Panel (solo lectura)', () => {
+describe('Panel', () => {
   it('muestra visitas, aperturas del editor, descargas por formato y por plantilla, puntaje y repositorios', () => {
     render(<StatCards s={STATS} />);
     const text = document.body.textContent!;
@@ -28,13 +31,40 @@ describe('Panel (solo lectura)', () => {
     expect(screen.getByText('Sin datos todavía.')).toBeTruthy();
   });
 
-  it('la gráfica diaria tiene una barra por día y una tabla con los mismos datos', () => {
-    const days = Array.from({ length: 30 }, (_, i) => ({ day: `2026-12-${String(i + 1).padStart(2, '0')}`, visits: i, builderOpens: i % 5, downloads: i % 3 }));
-    const { container } = render(<ActivityChart days={days} />);
-    expect(container.querySelectorAll('svg rect')).toHaveLength(30);
-    expect(screen.getByRole('img', { name: /Visitas por día durante los últimos 30 días/ })).toBeTruthy();
-    expect(screen.getAllByRole('row')).toHaveLength(31);
-    expect(screen.getByText(/Últimos 30 días: 435 visitas/)).toBeTruthy();
+  const MONTHS = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, visits: i === 0 ? 0 : i * 10, builderOpens: i % 5, downloads: i % 3 }));
+
+  it('la gráfica mensual tiene una barra por mes y una tabla con los mismos datos', () => {
+    render(<ActivityChart months={MONTHS} />);
+    expect(screen.getByRole('img', { name: 'Visitas por mes' }).children).toHaveLength(12);
+    expect(screen.getAllByRole('row')).toHaveLength(13);
+    expect(screen.getByText(/Desde Enero de 2026: 660 visitas/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Borrar Enero de 2026' })).toBeNull(); // un mes sin datos no tiene nada que borrar
+  });
+
+  it('borrar un mes pide confirmación, llama al servidor y recarga los datos', async () => {
+    const u = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<ActivityChart months={MONTHS} />);
+    await u.click(screen.getByRole('button', { name: 'Borrar Marzo de 2026' }));
+    expect(fetchMock).not.toHaveBeenCalled(); // primero pregunta
+    await u.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    await u.click(screen.getByRole('button', { name: 'Borrar Marzo de 2026' }));
+    await u.click(screen.getByRole('button', { name: 'Sí, borrar' }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledWith('/api/admin/activity/2026-03', { method: 'DELETE' });
+  });
+
+  it('si el servidor falla, lo avisa y no recarga', async () => {
+    const u = userEvent.setup();
+    refresh.mockClear();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502 }));
+    render(<ActivityChart months={MONTHS} />);
+    await u.click(screen.getByRole('button', { name: 'Borrar Marzo de 2026' }));
+    await u.click(screen.getByRole('button', { name: 'Sí, borrar' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('No se pudo borrar');
+    expect(refresh).not.toHaveBeenCalled();
   });
 });
 

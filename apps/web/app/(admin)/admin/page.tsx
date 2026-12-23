@@ -6,7 +6,7 @@ export default async function AdminHome() {
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold">Resumen</h1>
-      <p className="mb-8 mt-1 text-muted">Uso anónimo de MoraCV. Solo lectura: no se guardan nombres, correos ni el contenido de los CVs.</p>
+      <p className="mb-8 mt-1 text-muted">Uso anónimo de MoraCV. No se guardan nombres, correos ni el contenido de los CVs.</p>
       {error || !data ? (
         <div role="alert" className="rounded border border-danger/30 bg-[#FDEEEC] p-4 text-danger">{error}</div>
       ) : (

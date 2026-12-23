@@ -2,7 +2,7 @@
 
 ## Alcance
 - **Usuario (público):** landing `/` y creador `/builder`. Sin cuentas. Todo el armado y la exportación (DOCX/PDF) ocurren en el navegador; el borrador vive en `localStorage`, uno por plantilla.
-- **Administrador:** `/admin` de solo lectura, con su propio layout y barra lateral (Resumen, Actividad diaria), protegido por credenciales.
+- **Administrador:** `/admin` de solo lectura (salvo borrar un mes de actividad), con su propio layout y barra lateral (Resumen, Actividad mensual), protegido por credenciales.
 - Costo operativo cero: Vercel (web), Render/Fly/Koyeb (API), Supabase o Neon (PostgreSQL), Upstash (opcional).
 
 ## Rutas
@@ -27,9 +27,9 @@ Definidas en `packages/shared/src/templates.ts` (orden, títulos, "en curso/Actu
 ## Estadísticas anónimas
 ```
 navegador ── POST /events {visit | builder | download} ──► API ──► record_event() ──► contadores
-                                                                    system_metrics · daily_metrics · keyword_stats
+                                                                    system_metrics · monthly_metrics · keyword_stats
 ```
-- Solo contadores atómicos (sin `COUNT(*)`, sin usuarios, sin CVs): `system_metrics`, `daily_metrics` (día de Lima) y `keyword_stats` (puestos y tecnologías).
+- Solo contadores atómicos (sin `COUNT(*)`, sin usuarios, sin CVs): `system_metrics`, `monthly_metrics` (mes de Lima, borrable desde el panel) y `keyword_stats` (puestos y tecnologías).
 - El evento de descarga lleva: formato, plantilla, puesto, palabras clave, puntaje y si hay repositorio. Nunca datos personales. Se respeta "No rastrear".
 
 ## Acceso del administrador
