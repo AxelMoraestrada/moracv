@@ -5,12 +5,12 @@ Creador de CV en formato Harvard optimizado para ATS, con **dos plantillas**: *s
 **Qué ve cada quien**
 - **Usuario:** solo la landing (`/`) y el creador de CV (`/builder`). No hay cuentas ni inicio de sesión: el borrador vive en su navegador y la exportación ocurre ahí mismo.
 - **Varias personas a la vez:** cada persona arma su CV en su propio navegador, así que no hay datos compartidos entre usuarios ni carga en el servidor al editar o exportar (solo se suma un contador anónimo). Antes de descargar se **verifica** con la revisión ATS (puntaje de 0 a 100); el **PDF** es el botón principal y el Word el secundario. Si usan un equipo compartido (cabina, biblioteca), al descargar aparece "Estoy en un equipo compartido: borrar mis datos".
-- **Administrador:** un panel (`/admin`), de solo lectura salvo **borrar un mes de actividad**, con estadísticas anónimas: visitas, aperturas del editor, descargas por formato y por plantilla, puntaje ATS promedio, % con repositorio, rankings de puestos y tecnologías, y actividad por mes.
+- **Administrador:** un panel (`/admin`), de solo lectura salvo **borrar un mes de actividad** y **limpiar palabras clave de un solo uso** (pestaña Mantenimiento: tamaño de la base y tope de palabras), con estadísticas anónimas: visitas, aperturas del editor, descargas por formato y por plantilla, puntaje ATS promedio, % con repositorio, rankings de puestos y tecnologías, y actividad por mes.
 
 ```
 packages/shared   @moracv/shared: modelo ResumeData, plantillas, motor de auto-expansión, validador ATS, bloques de CV
 apps/web          Next.js 14:  /  ·  /builder (selector) · /builder?tipo=sin-experiencia|con-experiencia  ·  /admin  ·  /login
-apps/api          NestJS: POST /events (anónimo), POST /admin/login, GET /admin/stats, GET /admin/activity, DELETE /admin/activity/:mes  +  db/001_schema.sql
+apps/api          NestJS: POST /events (anónimo), POST /admin/login, GET /admin/stats, GET /admin/activity, DELETE /admin/activity/:mes, GET /admin/maintenance, DELETE /admin/keywords/low-use  +  db/001_schema.sql
 docs/             ARQUITECTURA.md
 ```
 
