@@ -6,6 +6,11 @@ import { DB, KV } from '../../infra/tokens';
 const STATS_KEY = 'admin:stats';
 const ACTIVITY_KEY = 'admin:activity:months';
 
+export interface Maintenance {
+  dbSizeBytes: number; keywordCap: number; lowUseKeywords: number;
+  tables: { name: string; rows: number }[];
+}
+
 export interface ActivityMonth { month: string; visits: number; builderOpens: number; downloads: number }
 
 /** Solo lectura, salvo borrar un mes de actividad. Métricas O(1) (vista de una fila + top N) con caché de 60 s. */
@@ -67,5 +72,29 @@ export class AdminService {
     const r = await this.db.query("DELETE FROM monthly_metrics WHERE month = ($1 || '-01')::date RETURNING key", [month]);
     await this.kv.del(ACTIVITY_KEY).catch(() => undefined);
     return { month, deleted: r.rows.length };
+  }
+
+  /** Estado de la base para el panel de mantenimiento. Sin caché: es una consulta liviana y de uso ocasional. */
+  async maintenance(): Promise<Maintenance> {
+    const [size, tables, low, cap] = await Promise.all([
+      this.db.query<{ n: string }>('SELECT pg_database_size(current_database())::text AS n'),
+      this.db.query<{ name: string; n: string }>(
+        `SELECT 'system_metrics' AS name, count(*)::text AS n FROM system_metrics
+         UNION ALL SELECT 'monthly_metrics', count(*)::text FROM monthly_metrics
+         UNION ALL SELECT 'keyword_stats', count(*)::text FROM keyword_stats`),
+      this.db.query<{ n: string }>('SELECT count(*)::text AS n FROM keyword_stats WHERE uses <= 1'),
+      this.db.query<{ n: number }>('SELECT keyword_cap() AS n'),
+    ]);
+    return {
+      dbSizeBytes: Number(size.rows[0].n), keywordCap: Number(cap.rows[0].n), lowUseKeywords: Number(low.rows[0].n),
+      tables: tables.rows.map((r) => ({ name: r.name, rows: Number(r.n) })),
+    };
+  }
+
+  /** Borra las palabras clave que solo se usaron una vez. Los rankings casi no cambian y libera espacio. */
+  async deleteLowUseKeywords(): Promise<{ deleted: number }> {
+    const r = await this.db.query('DELETE FROM keyword_stats WHERE uses <= 1 RETURNING term');
+    await this.kv.del(STATS_KEY).catch(() => undefined);
+    return { deleted: r.rows.length };
   }
 }

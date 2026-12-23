@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Ranking, StatCards, type Stats } from '@/features/admin/components/StatCards';
 import { ActivityChart } from '@/features/admin/components/ActivityChart';
+import { Maintenance, type MaintenanceData } from '@/features/admin/components/Maintenance';
 import { LoginForm, safeNext } from '@/features/auth/LoginForm';
 
 const refresh = vi.hoisted(() => vi.fn());
@@ -65,6 +66,35 @@ describe('Panel', () => {
     await u.click(screen.getByRole('button', { name: 'Sí, borrar' }));
     expect((await screen.findByRole('alert')).textContent).toContain('No se pudo borrar');
     expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe('Mantenimiento', () => {
+  const DATA: MaintenanceData = { dbSizeBytes: 9 * 1024 * 1024, keywordCap: 5000, lowUseKeywords: 12, tables: [{ name: 'system_metrics', rows: 12 }, { name: 'monthly_metrics', rows: 6 }, { name: 'keyword_stats', rows: 4200 }] };
+
+  it('muestra tamaño, filas y el uso del tope, con aviso cuando está cerca', () => {
+    render(<Maintenance data={DATA} />);
+    expect(screen.getByText(/9 MB/)).toBeTruthy();
+    expect(screen.getByText('4200')).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('84');
+    expect(screen.getByText(/cerca del tope/)).toBeTruthy();
+  });
+
+  it('limpiar pide confirmación, llama al servidor y recarga; sin palabras de un solo uso el botón se desactiva', async () => {
+    const u = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ deleted: 12 }) });
+    vi.stubGlobal('fetch', fetchMock);
+    refresh.mockClear();
+    const { unmount } = render(<Maintenance data={DATA} />);
+    await u.click(screen.getByRole('button', { name: /Limpiar palabras de un solo uso \(12\)/ }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    await u.click(screen.getByRole('button', { name: 'Sí, borrar' }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(fetchMock).toHaveBeenCalledWith('/api/admin/keywords', { method: 'DELETE' });
+    expect(screen.getByRole('status').textContent).toContain('12 palabras');
+    unmount();
+    render(<Maintenance data={{ ...DATA, lowUseKeywords: 0 }} />);
+    expect((screen.getByRole('button', { name: /Limpiar palabras/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

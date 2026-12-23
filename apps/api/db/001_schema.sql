@@ -53,11 +53,17 @@ BEGIN
   END IF;
 END $$;
 
+-- Tope de palabras clave distintas: al llegar, ya no se crean nuevas (las existentes siguen sumando). Evita que la tabla crezca sin límite.
+CREATE OR REPLACE FUNCTION keyword_cap() RETURNS int LANGUAGE sql IMMUTABLE AS $$ SELECT 5000 $$;
+
 CREATE OR REPLACE FUNCTION bump_keyword(p_kind text, p_term text)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v_norm text := lower(btrim(regexp_replace(p_term, '\s+', ' ', 'g')));
 BEGIN
   IF v_norm = '' OR length(v_norm) > 60 THEN RETURN; END IF;
+  UPDATE keyword_stats SET uses = uses + 1 WHERE kind = p_kind AND term = v_norm;
+  IF FOUND THEN RETURN; END IF;
+  IF (SELECT count(*) FROM keyword_stats) >= keyword_cap() THEN RETURN; END IF;  -- solo se cuenta al crear una palabra nueva
   INSERT INTO keyword_stats (kind, term, display, uses) VALUES (p_kind, v_norm, btrim(p_term), 1)
   ON CONFLICT (kind, term) DO UPDATE SET uses = keyword_stats.uses + 1;
 END $$;

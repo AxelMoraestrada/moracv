@@ -2,7 +2,7 @@
 
 ## Alcance
 - **Usuario (público):** landing `/` y creador `/builder`. Sin cuentas. Todo el armado y la exportación (DOCX/PDF) ocurren en el navegador; el borrador vive en `localStorage`, uno por plantilla.
-- **Administrador:** `/admin` de solo lectura (salvo borrar un mes de actividad), con su propio layout y barra lateral (Resumen, Actividad mensual), protegido por credenciales.
+- **Administrador:** `/admin` de solo lectura (salvo dos borrados: un mes de actividad y las palabras clave de un solo uso), con su propio layout y barra lateral (Resumen, Actividad mensual, Mantenimiento), protegido por credenciales.
 - Costo operativo cero: Vercel (web), Render/Fly/Koyeb (API), Supabase o Neon (PostgreSQL), Upstash (opcional).
 
 ## Rutas
