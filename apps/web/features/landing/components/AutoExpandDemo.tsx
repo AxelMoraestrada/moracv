@@ -10,7 +10,10 @@ const PAIRS = [
 
 /** Bucle: frase corta del usuario → viñeta estilo Harvard. Con «reducir movimiento» queda fijo en el resultado. */
 export function AutoExpandDemo() {
-  const reduced = useReducedMotion();
+  // El servidor no conoce la preferencia del sistema: el primer render es igual para todos y recién después se aplica.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduced = useReducedMotion() && mounted;
   const [step, setStep] = useState(0); // 0 frase · 1 redactando · 2 resultado
   const [pair, setPair] = useState(0);
   useEffect(() => {
