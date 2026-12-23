@@ -80,7 +80,7 @@ describe('panel de solo lectura: acceso', () => {
     }
   });
 
-  it('solo existe una escritura (borrar un mes): no hay rutas para modificar usuarios ni CVs', async () => {
+  it('solo existen dos borrados (un mes y palabras de un solo uso): no hay rutas para modificar usuarios ni CVs', async () => {
     const tok = `Bearer ${await t.login()}`;
     for (const [m, p] of [['post', '/admin/stats'], ['put', '/admin/stats'], ['patch', '/admin/users/x/role'], ['delete', '/admin/users/x'], ['get', '/admin/users'], ['get', '/admin/resumes']] as const) {
       const r = await (t.http() as never as Record<string, (u: string) => { set: (k: string, v: string) => Promise<{ status: number }> }>)[m](p).set('Authorization', tok);
@@ -129,6 +129,40 @@ describe('panel: datos y borrado de meses', () => {
     expect((await t.http().get('/admin/activity').set(auth)).body.months[0]).toEqual({ month, visits: 0, builderOpens: 0, downloads: 0 });
     expect((await t.http().get('/admin/stats').set(auth)).body.visits).toBe(5); // los totales se conservan
     expect((await t.http().delete(`/admin/activity/${month}`).set(auth)).body.deleted).toBe(0); // repetirlo no rompe nada
+  });
+});
+
+describe('mantenimiento', () => {
+  it('exige sesión, informa el estado de la base y limpia las palabras de un solo uso', async () => {
+    expect((await t.http().get('/admin/maintenance')).status).toBe(401);
+    expect((await t.http().delete('/admin/keywords/low-use')).status).toBe(401);
+    const auth = { Authorization: `Bearer ${await t.login()}` };
+    const before = (await t.http().get('/admin/maintenance').set(auth)).body;
+    expect(before.dbSizeBytes).toBeGreaterThan(0);
+    expect(before.keywordCap).toBe(5000);
+    expect(before.tables.map((x: { name: string }) => x.name)).toEqual(['system_metrics', 'monthly_metrics', 'keyword_stats']);
+    expect(before.lowUseKeywords).toBeGreaterThan(0);
+    const total = before.tables.find((x: { name: string }) => x.name === 'keyword_stats').rows;
+    const del = await t.http().delete('/admin/keywords/low-use').set(auth);
+    expect(del.status).toBe(200);
+    expect(del.body.deleted).toBe(before.lowUseKeywords);
+    const after = (await t.http().get('/admin/maintenance').set(auth)).body;
+    expect(after.lowUseKeywords).toBe(0);
+    expect(after.tables.find((x: { name: string }) => x.name === 'keyword_stats').rows).toBe(total - del.body.deleted);
+    const stats = (await t.http().get('/admin/stats').set(auth)).body; // los rankings siguen y ya no traen palabras de un solo uso
+    expect(stats.topRoles[0]).toMatchObject({ display: 'Analista de Marketing', uses: 2 });
+    expect([...stats.topRoles, ...stats.topTech, ...stats.topSoft].every((k: { uses: number }) => k.uses > 1)).toBe(true);
+  });
+
+  it('el tope de palabras clave: las nuevas se ignoran al llenarse y las existentes siguen sumando', async () => {
+    await t.db.query("DELETE FROM keyword_stats WHERE term LIKE 'relleno-%'");
+    await t.db.query("INSERT INTO keyword_stats (kind, term, display, uses) SELECT 'tech', 'relleno-' || g, 'relleno ' || g, 5 FROM generate_series(1, keyword_cap() - (SELECT count(*)::int FROM keyword_stats)) g");
+    await t.db.query("SELECT record_event('download', 'sin', 'pdf', NULL, ARRAY['palabra-nueva-tope', 'relleno-1'], NULL, NULL, false)");
+    const n = (await t.db.query<{ n: number }>("SELECT count(*)::int AS n FROM keyword_stats")).rows[0].n;
+    expect(n).toBe(5000);
+    expect((await t.db.query("SELECT 1 FROM keyword_stats WHERE term = 'palabra-nueva-tope'")).rows).toHaveLength(0);
+    expect((await t.db.query<{ uses: string }>("SELECT uses::text FROM keyword_stats WHERE term = 'relleno-1'")).rows[0].uses).toBe('6');
+    await t.db.query("DELETE FROM keyword_stats WHERE term LIKE 'relleno-%'");
   });
 });
 
