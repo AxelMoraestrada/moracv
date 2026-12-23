@@ -80,7 +80,7 @@ describe('panel de solo lectura: acceso', () => {
     }
   });
 
-  it('es solo lectura: no existen rutas para modificar ni borrar', async () => {
+  it('solo existe una escritura (borrar un mes): no hay rutas para modificar usuarios ni CVs', async () => {
     const tok = `Bearer ${await t.login()}`;
     for (const [m, p] of [['post', '/admin/stats'], ['put', '/admin/stats'], ['patch', '/admin/users/x/role'], ['delete', '/admin/users/x'], ['get', '/admin/users'], ['get', '/admin/resumes']] as const) {
       const r = await (t.http() as never as Record<string, (u: string) => { set: (k: string, v: string) => Promise<{ status: number }> }>)[m](p).set('Authorization', tok);
@@ -89,7 +89,7 @@ describe('panel de solo lectura: acceso', () => {
   });
 });
 
-describe('panel de solo lectura: datos', () => {
+describe('panel: datos y borrado de meses', () => {
   it('las métricas coinciden con lo ocurrido', async () => {
     const r = await t.http().get('/admin/stats').set('Authorization', `Bearer ${await t.login()}`);
     expect(r.body).toMatchObject({
@@ -103,16 +103,32 @@ describe('panel de solo lectura: datos', () => {
     expect((await t.http().get('/admin/stats').set('Authorization', `Bearer ${await t.login()}`)).body.generatedAt).toBe(r.body.generatedAt); // caché 60 s
   });
 
-  it('la actividad diaria trae 30 días con ceros y el total de hoy', async () => {
-    const r = await t.http().get('/admin/activity').set('Authorization', `Bearer ${await t.login()}`);
-    expect(r.body.days).toHaveLength(30);
-    const days = r.body.days.map((d: { day: string }) => d.day);
-    expect([...days].sort()).toEqual(days); // en orden
-    expect(new Set(days).size).toBe(30);
-    const today = r.body.days[29];
-    expect(today).toEqual({ day: today.day, visits: 5, builderOpens: 2, downloads: 3 });
-    expect(r.body.days[0]).toMatchObject({ visits: 0, builderOpens: 0, downloads: 0 });
-    expect((await t.http().get('/admin/activity?days=7').set('Authorization', `Bearer ${await t.login()}`)).body.days).toHaveLength(7);
+  it('la actividad mensual muestra solo meses reales: desde el primero con datos hasta el actual', async () => {
+    const auth = { Authorization: `Bearer ${await t.login()}` };
+    const r = await t.http().get('/admin/activity').set(auth);
+    expect(r.body.months).toHaveLength(1); // todo ocurrió este mes: no se inventan meses anteriores
+    expect(r.body.months[0]).toEqual({ month: r.body.months[0].month, visits: 5, builderOpens: 2, downloads: 3 });
+    // Un dato de hace 3 meses: aparecen esos 4 meses, con ceros en los intermedios.
+    await t.db.query("INSERT INTO monthly_metrics (month, key, value) VALUES (lima_month() - interval '3 months', 'visits', 7)");
+    await t.kv.del('admin:activity:months');
+    const m = (await t.http().get('/admin/activity').set(auth)).body.months as { month: string; visits: number }[];
+    expect(m.map((x) => x.visits)).toEqual([7, 0, 0, 5]);
+    expect([...m.map((x) => x.month)].sort()).toEqual(m.map((x) => x.month));
+    await t.db.query("DELETE FROM monthly_metrics WHERE key = 'visits' AND month < lima_month()");
+    await t.kv.del('admin:activity:months');
+  });
+
+  it('borrar un mes: exige sesión, valida el formato y no toca los totales del Resumen', async () => {
+    const auth = { Authorization: `Bearer ${await t.login()}` };
+    const month = (await t.http().get('/admin/activity').set(auth)).body.months[0].month as string;
+    expect((await t.http().delete(`/admin/activity/${month}`)).status).toBe(401); // sin sesión
+    for (const bad of ['2026-13', '2026-1', 'abc', '2026-01-01']) expect((await t.http().delete(`/admin/activity/${bad}`).set(auth)).status).toBe(400);
+    const del = await t.http().delete(`/admin/activity/${month}`).set(auth);
+    expect(del.status).toBe(200);
+    expect(del.body.deleted).toBeGreaterThan(0);
+    expect((await t.http().get('/admin/activity').set(auth)).body.months[0]).toEqual({ month, visits: 0, builderOpens: 0, downloads: 0 });
+    expect((await t.http().get('/admin/stats').set(auth)).body.visits).toBe(5); // los totales se conservan
+    expect((await t.http().delete(`/admin/activity/${month}`).set(auth)).body.deleted).toBe(0); // repetirlo no rompe nada
   });
 });
 

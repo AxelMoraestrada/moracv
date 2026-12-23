@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const ITEMS = [
   { href: '/admin', label: 'Resumen' },
-  { href: '/admin/actividad', label: 'Actividad diaria' },
+  { href: '/admin/actividad', label: 'Actividad mensual' },
 ];
 
 export function Sidebar() {
