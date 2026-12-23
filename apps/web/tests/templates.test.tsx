@@ -7,6 +7,19 @@ import { TemplateChooser } from '@/features/builder/components/TemplateChooser';
 import { Hero } from '@/features/landing/sections/Hero';
 import { FinalCta } from '@/features/landing/sections/FinalCta';
 import { Navbar } from '@/features/landing/sections/Navbar';
+import { HowItWorks } from '@/features/landing/sections/HowItWorks';
+import { HarvardFormat } from '@/features/landing/sections/HarvardFormat';
+import { Faq } from '@/features/landing/sections/Faq';
+import { Footer } from '@/features/landing/sections/Footer';
+
+// jsdom no trae IntersectionObserver, que usan las animaciones al hacer scroll: se simula como «ya visible».
+class FakeObserver {
+  constructor(private cb: (e: unknown[]) => void) {}
+  observe(el: Element) { this.cb([{ isIntersecting: true, target: el, intersectionRatio: 1 }]); }
+  unobserve() {}
+  disconnect() {}
+}
+vi.stubGlobal('IntersectionObserver', FakeObserver);
 
 const preview = () => screen.getByRole('img', { name: /vista previa del cv/i });
 const open = async (kind: 'sin-experiencia' | 'con-experiencia') => { render(<BuilderApp kind={kind} />); await screen.findByLabelText('Nombre completo'); };
@@ -126,26 +139,60 @@ describe('Selector de plantilla en /builder', () => {
   });
 });
 
-describe('Landing: botones solo al final', () => {
-  it('el Hero muestra los ejemplos, sin botones de crear', () => {
+describe('Landing', () => {
+  it('Hero: CTA inmediato, selector píldora de ejemplos y demo de auto-expansión', async () => {
+    const u = userEvent.setup();
     render(<Hero />);
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Crear mi CV gratis' }).getAttribute('href')).toBe('/builder');
+    expect(screen.getByRole('link', { name: 'Ver reglas ATS' }).getAttribute('href')).toBe('#formato-harvard');
+    expect(screen.getByRole('radio', { name: 'Sin experiencia' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('img', { name: /sin experiencia de una estudiante/ })).toBeTruthy();
-    expect(screen.getByRole('img', { name: /con experiencia de un profesional/ })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Sin experiencia' })).toBeTruthy();
-    expect((screen.getByRole('radio', { name: 'Sin experiencia' }) as HTMLInputElement).checked).toBe(true);
-    const content = document.body.textContent!;
-    expect(content).toContain('Agencia Pixel  —  Lima, Perú');
-    expect(content).toContain('Tienda Andina');
+    expect(document.body.textContent).toContain('Tienda Andina');
+    expect(document.body.textContent).toContain('hice una tienda web');
+    await u.click(screen.getByRole('radio', { name: 'Con experiencia' }));
+    await waitFor(() => expect(screen.getByRole('img', { name: /con experiencia de un profesional/ })).toBeTruthy());
+    expect(document.body.textContent).toContain('Agencia Pixel  —  Lima, Perú');
   });
 
-  it('el CTA final tiene los dos botones y la barra superior no los repite', () => {
+  it('Barra superior: botón Crear mi CV a la derecha, sin Acceso Admin; CTA final con las dos plantillas y los formatos', () => {
+    render(<Navbar />);
+    expect(screen.getByRole('link', { name: 'Crear mi CV' }).getAttribute('href')).toBe('/builder');
+    expect(screen.queryByRole('link', { name: 'Acceso Admin' })).toBeNull();
+    cleanup();
     render(<FinalCta />);
     expect(screen.getByRole('link', { name: 'Crear CV Harvard sin experiencia' }).getAttribute('href')).toBe('/builder?tipo=sin-experiencia');
     expect(screen.getByRole('link', { name: 'Crear CV Harvard con experiencia' }).getAttribute('href')).toBe('/builder?tipo=con-experiencia');
-    cleanup();
-    render(<Navbar />);
-    expect(screen.queryByRole('link', { name: /armar mi cv|crear cv/i })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Acceso Admin' })).toBeNull();
+    expect(screen.getByText('.DOCX')).toBeTruthy();
+    expect(screen.getByText('.PDF')).toBeTruthy();
+  });
+
+  it('Cómo funciona y Formato Harvard: pasos, enlace final, antes/después y reglas con Evita/Mejor', () => {
+    render(<><HowItWorks /><HarvardFormat /></>);
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByRole('link', { name: 'Empezar ahora →' })).toBeTruthy();
+    expect(screen.getByText(/No recomendado: bloqueado por ATS/)).toBeTruthy();
+    expect(screen.getByText(/Optimizado: formato Harvard/)).toBeTruthy();
+    expect(screen.getAllByText('Evita')).toHaveLength(5);
+    expect(screen.getAllByText('Mejor')).toHaveLength(5);
+  });
+
+  it('FAQ: acordeón accesible y bloque de contacto', async () => {
+    const u = userEvent.setup();
+    render(<Faq />);
+    const q = screen.getByRole('button', { name: /realmente 100% gratis/ });
+    expect(q.getAttribute('aria-expanded')).toBe('false');
+    await u.click(q);
+    expect(q.getAttribute('aria-expanded')).toBe('true');
+    expect(await screen.findByText(/no cuesta nada/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'moraaxel16ing@gmail.com' }).getAttribute('href')).toBe('mailto:moraaxel16ing@gmail.com');
+  });
+
+  it('Pie: enlaces legales, copyright, aviso de Harvard y contacto', () => {
+    render(<Footer />);
+    expect(screen.getByRole('link', { name: 'Privacidad' }).getAttribute('href')).toBe('/privacidad');
+    expect(screen.getByRole('link', { name: 'Términos' }).getAttribute('href')).toBe('/terminos');
+    expect(screen.getByText('© 2026 MoraCV. Todos los derechos reservados.')).toBeTruthy();
+    expect(screen.getByText(/no está afiliado a la Universidad de Harvard/)).toBeTruthy();
+    expect(screen.getByText('Hecho en Perú')).toBeTruthy();
   });
 });
