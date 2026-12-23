@@ -184,7 +184,7 @@ describe('Landing', () => {
     await u.click(q);
     expect(q.getAttribute('aria-expanded')).toBe('true');
     expect(await screen.findByText(/no cuesta nada/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'contacto@moracv.com' }).getAttribute('href')).toBe('mailto:contacto@moracv.com');
+    expect(screen.getByRole('link', { name: 'moraaxel16ing@gmail.com' }).getAttribute('href')).toBe('mailto:moraaxel16ing@gmail.com');
   });
 
   it('Pie: enlaces legales, copyright, aviso de Harvard y contacto', () => {

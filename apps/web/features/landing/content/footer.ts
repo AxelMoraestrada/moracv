@@ -1,4 +1,4 @@
-export const CONTACT_EMAIL = 'contacto@moracv.com';
+export const CONTACT_EMAIL = 'moraaxel16ing@gmail.com';
 
 export const FOOTER = {
   privacy: 'Tu CV se guarda solo en tu navegador. Contamos de forma anónima las visitas y las descargas, nunca tus datos personales.',
