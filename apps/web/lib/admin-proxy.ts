@@ -7,7 +7,7 @@ import { ADMIN_COOKIE, verifyAdminToken } from './auth';
  * (el navegador nunca ve el token). La cookie es SameSite=Strict: otro sitio no puede disparar estas acciones.
  */
 export async function proxyAdminDelete(path: string) {
-  const token = cookies().get(ADMIN_COOKIE)?.value;
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   if (!(await verifyAdminToken(token))) return NextResponse.json({ message: 'Sesión vencida.' }, { status: 401 });
   const api = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL;
   if (!api) return NextResponse.json({ message: 'El servidor de estadísticas no está configurado.' }, { status: 503 });
