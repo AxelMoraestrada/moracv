@@ -14,3 +14,15 @@ export const loadConfig = () => ({
   eventsPerHour: Number(process.env.EVENTS_PER_HOUR ?? 120), // por IP
 });
 export type Config = ReturnType<typeof loadConfig>;
+
+/** En producción el API no arranca con una configuración incompleta o insegura (falla rápido y avisa qué falta). */
+export function assertProdConfig(c: Config): void {
+  if (!c.isProd) return;
+  const faltan: string[] = [];
+  if (!c.databaseUrl) faltan.push('DATABASE_URL');
+  if (!c.adminEmail) faltan.push('ADMIN_EMAIL');
+  if (!c.adminPasswordHash) faltan.push('ADMIN_PASSWORD_HASH');
+  if (c.adminJwtSecret.length < 32) faltan.push('ADMIN_JWT_SECRET (mínimo 32 caracteres)');
+  if (/localhost|127\.0\.0\.1/.test(c.webOrigin)) faltan.push('WEB_ORIGIN (apunta a localhost)');
+  if (faltan.length) throw new Error(`Configuración de producción incompleta: ${faltan.join(', ')}`);
+}

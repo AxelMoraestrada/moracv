@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Segunda barrera (la primera es middleware.ts). El API vuelve a verificar el token en cada lectura.
-  if (!(await verifyAdminToken(cookies().get(ADMIN_COOKIE)?.value))) redirect('/login?next=/admin');
+  if (!(await verifyAdminToken((await cookies()).get(ADMIN_COOKIE)?.value))) redirect('/login?next=/admin');
   return (
     <html lang="es-PE">
       <body>
