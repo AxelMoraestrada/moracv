@@ -6,7 +6,7 @@ import { ADMIN_COOKIE } from './auth';
 export async function adminGet<T>(path: string): Promise<{ data: T | null; error: string | null }> {
   const api = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL;
   if (!api) return { data: null, error: 'El servidor de estadísticas no está configurado (falta API_URL).' };
-  const token = cookies().get(ADMIN_COOKIE)?.value;
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   try {
     const res = await fetch(`${api}${path}`, { headers: { Authorization: `Bearer ${token ?? ''}` }, cache: 'no-store' });
     if (res.status === 401) redirect('/login?next=/admin');
