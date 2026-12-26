@@ -13,7 +13,13 @@ Aplicación web **gratuita** para crear CVs en **formato Harvard**, optimizados 
 
 > MoraCV no está afiliado a la Universidad de Harvard. «Formato Harvard» es el nombre con el que se conoce un estándar de presentación de CVs.
 
-## Características
+
+# Arquitectura del Sistema
+<img width="864" height="1152" alt="image" src="https://github.com/user-attachments/assets/f6a4355b-dc64-4a38-9be8-87943b46cdb0" />
+
+
+# Flujo Operativo
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/c3900496-a583-43a1-8dad-c128b098e582" />
 
 **Editor**
 
