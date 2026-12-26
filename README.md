@@ -1,67 +1,74 @@
 # MoraCV
 
-Creador de CV en formato Harvard optimizado para ATS, con **dos plantillas**: *sin experiencia* (estudiantes y recién egresados) y *con experiencia* (profesionales). La persona escribe a la izquierda y su CV se completa en vivo a la derecha (hoja A4); descarga en **.docx** y **.pdf**.
+Aplicación web gratuita para crear currículums en **formato Harvard** optimizados para filtros **ATS**, pensada para el público peruano e hispanohablante. Sin cuentas ni registro: el CV se arma y se guarda en el navegador de la persona y se descarga en `.docx` y `.pdf`.
 
-**Qué ve cada quien**
-- **Usuario:** solo la landing (`/`) y el creador de CV (`/builder`). No hay cuentas ni inicio de sesión: el borrador vive en su navegador y la exportación ocurre ahí mismo.
-- **Varias personas a la vez:** cada persona arma su CV en su propio navegador, así que no hay datos compartidos entre usuarios ni carga en el servidor al editar o exportar (solo se suma un contador anónimo). Antes de descargar se **verifica** con la revisión ATS (puntaje de 0 a 100); el **PDF** es el botón principal y el Word el secundario. Si usan un equipo compartido (cabina, biblioteca), al descargar aparece "Estoy en un equipo compartido: borrar mis datos".
-- **Administrador:** un panel (`/admin`), de solo lectura salvo **borrar un mes de actividad** y **limpiar palabras clave de un solo uso** (pestaña Mantenimiento: tamaño de la base y tope de palabras), con estadísticas anónimas: visitas, aperturas del editor, descargas por formato y por plantilla, puntaje ATS promedio, % con repositorio, rankings de puestos y tecnologías, y actividad por mes.
+🌐 **Web en producción:** [https://moracv.vercel.app](https://moracv.vercel.app)
 
-```
-packages/shared   @moracv/shared: modelo ResumeData, plantillas, motor de auto-expansión, validador ATS, bloques de CV
-apps/web          Next.js 14:  /  ·  /builder (selector) · /builder?tipo=sin-experiencia|con-experiencia  ·  /admin  ·  /login
-apps/api          NestJS: POST /events (anónimo), POST /admin/login, GET /admin/stats, GET /admin/activity, DELETE /admin/activity/:mes, GET /admin/maintenance, DELETE /admin/keywords/low-use  +  db/001_schema.sql
-docs/             ARQUITECTURA.md
-```
+![CI]([URL_INSIGNIA_CI]) ![Licencia]([licencia])
 
-## Importar un CV existente
-En el editor, la persona arrastra su CV (**PDF, .docx, .txt o JSON**) y se reparte en los campos de la plantilla elegida. Se lee **en su navegador** (no se envía a ningún servidor). La lectura es por reglas: conviene revisar el resultado; lo que no se ubica se muestra aparte y las fechas que faltan quedan por completar. No lee fotos ni PDF escaneados, ni `.doc` antiguo.
+> **Aviso:** MoraCV no está afiliado a la Universidad de Harvard. «Formato Harvard» es el nombre de un estándar de presentación profesional.
 
-## Probar todo en local (sin cuentas externas)
+---
 
-```bash
-npm install
-npm run dev:api            # Terminal 1: API con Postgres en memoria (los datos se pierden al detenerla)
-cp apps/web/.env.example apps/web/.env.local     # Terminal 2: define ADMIN_JWT_SECRET (ver abajo) y las URLs
-npm run dev                # http://localhost:3000
-```
+## Características principales
 
-- **Solo el editor:** sin variables de entorno, `/builder` funciona 100% local (sin estadísticas ni panel).
-- **Panel en desarrollo:** `npm run dev:api` crea un administrador de prueba, **solo fuera de producción**: correo `admin@moracv.local`, contraseña `moracv-admin-dev`. En `apps/web/.env.local` pon `ADMIN_JWT_SECRET=secreto-solo-para-desarrollo-local-0123456789` (es el que usa ese modo).
+### Editor de CV
+- **Formulario guiado por secciones** con vista previa en vivo en hoja A4.
+- **Dos plantillas incluidas:**
+  - *Sin experiencia* (estudiantes, prácticas, proyectos y voluntariado).
+  - *Con experiencia*.
+- **Motor de auto-expansión:** convierte respuestas cortas (por ejemplo, *«hice una tienda web»*) en viñetas estilo Harvard con verbo de acción y contexto, sin inventar cifras.
+- **Validador ATS:** calcula un puntaje sobre 100, muestra una lista de observaciones y bloquea la descarga si faltan datos obligatorios.
+- **Importación de un CV existente:** arrastra un archivo PDF, Word (`.docx`), TXT o JSON de MoraCV para repartirlo en la plantilla elegida. Funciona 100 % en el navegador (`pdfjs-dist` y `jszip`), soporta PDF de dos columnas, avisa de fechas incompletas, muestra el texto que no pudo ubicar, permite deshacer y no inventa datos.
+- **Borrador automático local:** se guarda en el navegador, con opciones para exportar/importar JSON y botón *«Limpiar todo»*.
+- **Exportación en `.docx` y `.pdf`:** texto seleccionable generado directamente en el navegador del usuario.
 
-## Credenciales del administrador (producción)
+### Landing
+- Diseño propio con la paleta morada del logo: cabecera *sticky* con desenfoque, *hero* con selector animado de ejemplos (sin/con experiencia), demostración animada de auto-expansión, tarjetas de beneficios, sección *«Cómo funciona»*, sección *«Formato Harvard»* con comparación visual antes/después y reglas *Evita / Mejor*, preguntas frecuentes con acordeón accesible, llamada a la acción final con las dos plantillas y pie de página con enlaces a `/privacidad` y `/terminos`.
+- Animaciones con Framer Motion que respetan la preferencia de *«reducir movimiento»*.
+- SEO integrado: metadatos, `robots`, `sitemap` y datos estructurados de las preguntas frecuentes.
 
-No hay usuario ni contraseña predefinidos. Tú los defines:
+### Panel de administración (`/login` y `/admin`)
+Pensado para una sola persona administradora. Es de solo lectura salvo dos acciones de borrado:
+- **Resumen:** visitas, aperturas del editor, descargas por formato y plantilla, puntaje ATS promedio, y rankings de puestos, tecnologías y habilidades.
+- **Actividad mensual:** gráfica y tabla por mes, con opción de borrar un mes.
+- **Mantenimiento:** tamaño de la base de datos, filas por tabla, tope de 5000 palabras clave y botón para limpiar las de un solo uso.
 
-1. Genera el hash de tu contraseña (mínimo 12 caracteres): `npm run admin:hash -w @moracv/api -- "tu-contraseña-larga"`
-2. En el **API** define: `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` (la línea que imprimió el paso 1) y `ADMIN_JWT_SECRET` (32+ caracteres aleatorios).
-3. En el **frontend** define el **mismo** `ADMIN_JWT_SECRET`, más `API_URL` y `NEXT_PUBLIC_API_URL`.
-4. Entra a `/login`. Sin esas variables, el acceso queda **cerrado**.
+---
 
-## Variables de entorno
+## Capturas
 
-| Dónde | Variable | Para qué |
-|---|---|---|
-| web | `NEXT_PUBLIC_API_URL`, `API_URL` | URL del API (la primera la usa el navegador para las estadísticas; la segunda, el servidor de Next) |
-| web | `ADMIN_JWT_SECRET` | Verifica la sesión del administrador (igual que en el API) |
-| api | `DATABASE_URL` | PostgreSQL (Supabase/Neon, con pooler). Ejecuta antes `apps/api/db/001_schema.sql` |
-| api | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `ADMIN_JWT_SECRET` | Acceso del administrador |
-| api | `WEB_ORIGIN` | Dominio del frontend (CORS) |
-| api | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Opcional: límites de intentos y de eventos compartidos entre instancias |
+- Landing principal: `[capturas]`
+- Editor con vista previa A4 y validador ATS: `[capturas]`
+- Panel de administración: `[capturas]`
 
-## Seguridad y privacidad
+---
 
-- **Sesión del administrador:** cookie `HttpOnly` + `SameSite=Strict` (+ `Secure` en producción); el navegador nunca ve el token. Se verifica en el middleware, en el layout y otra vez en el API en cada lectura.
-- **Contraseña:** solo se guarda un hash scrypt con sal. Login con límite de 6 intentos por IP cada 15 minutos, mensaje único para correo o contraseña incorrectos y cálculo de tiempo constante.
-- **Panel de solo lectura:** el API no tiene rutas para modificar ni borrar nada.
-- **Estadísticas anónimas:** solo se envía tipo de evento, plantilla, formato, puesto, palabras clave (tecnologías y habilidades), puntaje y si hay repositorio. **Nunca** nombre, correo, teléfono, enlaces ni el texto del CV; la base solo tiene contadores. Se respeta “No rastrear” y cada visita/apertura se cuenta una vez por sesión. La landing lo explica en el pie.
-- **Limitación conocida:** el endpoint de eventos es público (no hay cuentas), así que alguien podría inflar las cifras; se mitiga con un límite de eventos por IP, pero las métricas son orientativas, no auditables.
+## Tecnologías
 
-## Pruebas
+Monorepo gestionado con **npm workspaces** (`apps/web`, `apps/api`, `packages/shared`, `docs`):
 
-`npm test` ejecuta (incluye pruebas de varias personas a la vez: PDFs en paralelo sin mezclar datos y 80 eventos simultáneos que suman exactos) el paquete compartido, el frontend (editor de ambas plantillas, landing, DOCX, PDF, analítica, login, cookie, middleware, panel) y el API (con Postgres real vía PGlite). Las del PDF usan `pdftotext/pdfinfo/pdffonts` (`poppler-utils`).
+- **Web (`apps/web`):** Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide React, `pdfmake` y `docx` (exportación), `pdfjs-dist` y `jszip` (importación).
+- **API (`apps/api`):** NestJS 11, PostgreSQL (`pg`), `jose` (sesión JWT), `scrypt` (hash de contraseña), Upstash Redis opcional para límites de intentos. En desarrollo utiliza una base de datos en memoria (**PGlite**).
+- **Paquete compartido (`packages/shared`):** modelo del CV, validador ATS, motor de expansión, plantillas e importador en TypeScript.
+- **Pruebas:** Vitest y Testing Library, con más de 140 pruebas automatizadas (en `shared`, `web` y `api`). *Las pruebas de PDF requieren Poppler instalado.*
+- **CI:** GitHub Actions en cada `push` a `main` y `develop`.
 
-## Estado
+---
 
-Hecho: modelo y motor, ambas plantillas, editor en vivo, DOCX y PDF, landing, API de estadísticas, acceso y panel de solo lectura.
-**Sin verificar:** Postgres y Redis de producción y el despliegue (probado con sustitutos y simulaciones); revisión visual en navegadores reales; paginación real de la vista previa (hoy marca los saltos con una línea).
+## Estructura del repositorio
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── ci.yml           # Flujo de integración continua
+├── apps/
+│   ├── api/                 # Backend NestJS (events, admin, health)
+│   │   └── db/
+│   │       └── 001_schema.sql
+│   └── web/                 # Frontend Next.js (landing, editor, login, admin, proxy /api/admin)
+├── docs/
+│   └── ARQUITECTURA.md      # Documentación de arquitectura
+└── packages/
+    └── shared/              # Modelo del CV, validador ATS, motor de expansión, plantillas e importador
