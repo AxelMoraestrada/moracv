@@ -15,10 +15,35 @@ Aplicación web **gratuita** para crear CVs en **formato Harvard**, optimizados 
 
 
 # Arquitectura del Sistema
+La arquitectura se organiza en **siete capas**, de la persona usuaria a la infraestructura. Lo esencial es que el **procesamiento del CV ocurre 100 % en el navegador** (capa 3): el servidor no recibe nunca el contenido del CV.
+
+| Capa | En una frase |
+|---|---|
+| **1. Usuarios** | La persona que crea su CV, sin cuenta ni registro, y una única persona administradora. |
+| **2. Front end** | `apps/web`: landing, editor guiado con vista previa A4, login y panel. |
+| **3. Procesamiento en el navegador** | `packages/shared`: validador ATS, auto-expansión, importación y exportación a .docx y .pdf. |
+| **4. Back end** | `apps/api` (NestJS 11): recibe eventos anónimos, atiende al administrador y expone `/health`. |
+| **5. Autenticación y seguridad** | Cookie `HttpOnly`, JWT firmado, rutas protegidas y límite de intentos. |
+| **6. Base de datos** | PostgreSQL en Supabase, solo con contadores anónimos. En desarrollo, una base en memoria. |
+| **7. CI/CD y despliegue** | GitHub Actions, con la web en Vercel y la API en Render. |
+
+> Haz clic en la imagen para verla a tamaño completo.
 <img width="864" height="1152" alt="image" src="https://github.com/user-attachments/assets/f6a4355b-dc64-4a38-9be8-87943b46cdb0" />
 
 
 # Flujo Operativo
+El flujo sigue el recorrido de una persona, **de la landing a la descarga**, y termina con el análisis anónimo que ve el administrador. Los pasos 2 al 6 ocurren por completo en el navegador.
+
+1. **Landing:** explora los ejemplos y elige la plantilla.
+2. **Crear o importar:** completa el formulario o arrastra un CV existente.
+3. **Auto-expansión:** las frases cortas se convierten en viñetas estilo Harvard.
+4. **Validador ATS:** puntaje sobre 100 y observaciones; bloquea la descarga si faltan datos.
+5. **Vista previa A4:** el CV se ve en vivo y se guarda como borrador local.
+6. **Descarga:** archivos `.docx` y `.pdf` con texto seleccionable.
+7. **Analítica anónima:** se cuentan visitas y descargas, sin datos personales.
+8. **Panel de administración:** resumen, actividad mensual y mantenimiento.
+
+**Privacidad por diseño:** el contenido del CV nunca se almacena en ningún servidor.
 <img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/c3900496-a583-43a1-8dad-c128b098e582" />
 
 **Editor**
